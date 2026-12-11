@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thì quá khứ đơn · Tiểu học</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff8f4;color:#18342a;font:17px/1.5 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 14px}header{background:#135c48;color:white;padding:22px;border-radius:22px}h1,h2,p{margin:0}h1{font-size:clamp(26px,6vw,40px)}header p{color:#e1fff1}section{background:white;border:1px solid #cfe4dc;border-radius:20px;padding:clamp(14px,4vw,26px);margin-top:16px}button,input,select{font:inherit;min-height:44px;border:1px solid #92baaa;border-radius:10px;padding:8px 12px}button{cursor:pointer;color:#18342a;background:#f4fbf8;font-weight:650}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a0621d;outline-offset:2px}.primary,[aria-pressed=true]{background:#17634e;color:white;border-color:#17634e}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}.question{font-size:clamp(22px,5vw,30px);margin:14px 0}.choices{display:grid;gap:8px}.choices button{text-align:left;padding:12px 15px}.correct{background:#d5f6df;border-color:#247951}.wrong{background:#ffe5df;border-color:#ad392e}#feedback p{margin:5px 0}#feedback{margin-top:14px;padding:12px;background:#f3f8ff;border-radius:12px}progress{width:100%;accent-color:#17634e}form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}input{width:min(100%,195px)}#error{color:#a12d25}#score{margin:8px 0;color:#36594d}small{font-size:14px}[hidden]{display:none!important}
+</style>
+<main>
+<header><p>Tiếng Anh tiểu học</p><h1>Thì quá khứ đơn</h1><p>40 câu trắc nghiệm · 4 phần</p></header>
+<section id="gate"><h2>Nhập mật khẩu</h2><form id="login"><input id="password" type="password" inputmode="numeric" aria-label="Mật khẩu" required><button class="primary">Vào làm bài</button></form><p id="error" role="alert"></p></section>
+<div id="quiz" hidden>
+<nav class="tabs" id="tabs" aria-label="Chọn phần"></nav>
+<section>
+<div class="row"><label>Câu <select id="jump" aria-label="Chọn số câu"></select></label><div class="row"><button id="previous" aria-label="Câu trước">← Trước</button><button id="next" class="primary">Tiếp →</button></div></div>
+<p id="score"></p><progress id="progress" max="10" aria-label="Tiến độ phần này"></progress>
+<h2 class="question" id="question" lang="en" tabindex="-1"></h2>
+<p>Chọn A, B hoặc C.</p>
+<div class="choices" id="choices"></div>
+<div id="feedback" aria-live="polite" hidden></div>
+</section>
+<div class="row"><small id="total"></small><button id="reset">Làm lại phần này</button></div>
+</div>
+</main>
+<script>
+const data = `I ___ at home yesterday.|am|was|were|B|Hôm qua em ở nhà.
+They ___ at the park yesterday.|were|was|are|A|Hôm qua các bạn ấy ở công viên.
+My sister ___ happy yesterday.|were|is|was|C|Hôm qua chị em rất vui.
+We ___ in the classroom yesterday morning.|are|were|was|B|Sáng hôm qua chúng em ở trong lớp học.
+The dog ___ under the table last night.|was|were|is|A|Tối qua chú chó ở dưới gầm bàn.
+You ___ very quiet yesterday.|was|are|were|C|Hôm qua bạn rất im lặng.
+___ Tom at school yesterday?|Were|Was|Is|B|Hôm qua Tom có ở trường không?
+___ your friends at the party last night?|Were|Was|Are|A|Tối qua các bạn của em có ở buổi tiệc không?
+It ___ sunny yesterday. It rained all day.|isn’t|weren’t|wasn’t|C|Hôm qua trời không nắng. Trời mưa cả ngày.
+We ___ at home last night. We were at Grandma’s house.|wasn’t|weren’t|aren’t|B|Tối qua chúng em không ở nhà. Chúng em ở nhà bà.
+I ___ football yesterday.|play|plays|played|C|Hôm qua em chơi bóng đá.
+We ___ TV last night.|watched|watch|watches|A|Tối qua chúng em xem ti vi.
+Ben ___ his room yesterday.|clean|cleaned|cleans|B|Hôm qua Ben dọn phòng của mình.
+My mum ___ dinner last night.|cooks|cook|cooked|C|Tối qua mẹ em nấu bữa tối.
+They ___ their grandma last Sunday.|visited|visit|visits|A|Chủ nhật tuần trước các bạn ấy đến thăm bà.
+Lucy ___ the door yesterday morning.|opens|opened|open|B|Sáng hôm qua Lucy mở cửa.
+I ___ my dad in the kitchen yesterday.|helps|help|helped|C|Hôm qua em giúp bố trong bếp.
+We ___ to music last night.|listened|listens|listen|A|Tối qua chúng em nghe nhạc.
+The children ___ in the living room yesterday.|jump|jumped|jumps|B|Hôm qua các em nhỏ nhảy trong phòng khách.
+Dad ___ the car last Saturday.|wash|washes|washed|C|Thứ Bảy tuần trước bố rửa xe.
+We ___ to the zoo last Sunday.|went|go|goes|A|Chủ nhật tuần trước chúng em đi sở thú.
+I ___ an apple yesterday.|eat|ate|eats|B|Hôm qua em ăn một quả táo.
+Mia ___ a glass of milk yesterday morning.|drinks|drink|drank|C|Sáng hôm qua Mia uống một ly sữa.
+They ___ a big elephant at the zoo yesterday.|saw|sees|see|A|Hôm qua các bạn ấy nhìn thấy một con voi to ở sở thú.
+We ___ lunch at home yesterday.|have|had|has|B|Hôm qua chúng em ăn trưa ở nhà.
+Mum ___ a cake last Sunday.|makes|make|made|C|Chủ nhật tuần trước mẹ làm một cái bánh.
+I ___ a new pencil yesterday.|bought|buy|buys|A|Hôm qua em mua một cây bút chì mới.
+Dad ___ a photo of our dog yesterday.|takes|took|take|B|Hôm qua bố chụp một bức ảnh chú chó nhà em.
+My cousin ___ to my house last Saturday.|come|comes|came|C|Thứ Bảy tuần trước anh họ em đến nhà em.
+I ___ my homework last night.|did|do|does|A|Tối qua em làm bài tập về nhà.
+___ you play football yesterday?|Do|Did|Does|B|Hôm qua bạn có chơi bóng đá không?
+Did Mia ___ an apple yesterday?|ate|eats|eat|C|Hôm qua Mia có ăn một quả táo không?
+I didn’t ___ TV last night.|watch|watched|watches|A|Tối qua em không xem ti vi.
+Did they ___ to the park last Sunday?|went|go|goes|B|Chủ nhật tuần trước các bạn ấy có đi công viên không?
+Tom didn’t ___ milk yesterday morning.|drinks|drank|drink|C|Sáng hôm qua Tom không uống sữa.
+___ your sister clean her room yesterday?|Did|Does|Do|A|Hôm qua chị bạn có dọn phòng của mình không?
+We didn’t ___ our grandma last weekend.|visited|visit|visits|B|Cuối tuần trước chúng em không đến thăm bà.
+Did you ___ a photo at the zoo yesterday?|took|takes|take|C|Hôm qua bạn có chụp ảnh ở sở thú không?
+“Did you see a monkey yesterday?” “Yes, I ___.”|did|do|didn’t|A|“Hôm qua bạn có thấy một con khỉ không?” “Có.”
+“Did Ben finish his homework last night?” “No, he ___.”|doesn’t|didn’t|did|B|“Tối qua Ben có làm xong bài tập về nhà không?” “Không.”`;
+const letters = 'ABC';
+const questions = data.split('\n').map(line => {
+  const [sentence, a, b, c, key, translation] = line.split('|');
+  return { sentence, options: [a,b,c], answer: letters.indexOf(key), translation };
+});
+const sections = ['Was và were', 'Động từ thêm -ed', 'Động từ bất quy tắc', 'Did và didn’t'];
+const beSubjects = ['I','They','My sister','We','The dog','You','Tom','your friends','It','We'];
+const baseVerbs = 'play watch clean cook visit open help listen jump wash go eat drink see have make buy take come do'.split(' ');
+const answers = Array(questions.length).fill(null);
+const lastViewed = [0,10,20,30];
+const byId = id => document.getElementById(id);
+let index = 0;
+function explanation(answer) {
+  if (index < 10) {
+    const verb = answer.toLowerCase();
+    const rule = 'Chủ ngữ “' + beSubjects[index] + '” đi với ' + (verb.startsWith('was') ? 'was' : 'were') + ' ở quá khứ.';
+    if (index === 6 || index === 7) return rule + ' Đưa ' + answer + ' lên đầu câu để hỏi.';
+    if (index >= 8) return rule + ' Dùng ' + verb + ' để nói điều không xảy ra.';
+    return rule;
+  }
+  if (index < 30) {
+    const base = baseVerbs[index - 10];
+    const rule = index < 20 ? 'Thêm -ed vào động từ' : 'Dùng dạng quá khứ bất quy tắc';
+    return rule + ' (' + base + ' → ' + answer + ').';
+  }
+  if (index === 30 || index === 35) return 'Dùng Did ở đầu câu hỏi, sau đó là chủ ngữ và động từ nguyên mẫu.';
+  if (index === 38) return 'Trả lời “có” cho câu hỏi bắt đầu bằng Did bằng mẫu Yes, I did.';
+  if (index === 39) return 'Trả lời “không” cho câu hỏi bắt đầu bằng Did bằng mẫu No, he didn’t.';
+  return 'Sau ' + ([32,34,36].includes(index) ? 'didn’t' : 'Did và chủ ngữ') + ', dùng động từ nguyên mẫu (' + answer + ').';
+}
+function render(focusQuestion = false) {
+  const section = Math.floor(index / 10);
+  const start = section * 10;
+  lastViewed[section] = index;
+  const question = questions[index];
+  const chosen = answers[index];
+  const answer = question.options[question.answer];
+  document.querySelectorAll('#tabs button').forEach((button, part) => button.setAttribute('aria-pressed', part === section));
+  byId('jump').replaceChildren(...questions.slice(start,start+10).map((_, offset) => new Option((start+offset+1) + ' / 40', start+offset)));
+  byId('jump').value = index;
+  byId('previous').disabled = index === 0;
+  byId('next').disabled = index === questions.length - 1;
+  byId('question').textContent = question.sentence;
+  const choices = question.options.map((option, number) => {
+    const button = document.createElement('button');
+    button.lang = 'en';
+    button.textContent = letters[number] + '. ' + option;
+    button.disabled = chosen !== null;
+    if (chosen !== null && number === question.answer) button.classList.add('correct');
+    if (chosen === number && number !== question.answer) button.classList.add('wrong');
+    button.onclick = () => {
+      if (answers[index] !== null) return;
+      answers[index] = number;
+      render();
+    };
+    return button;
+  });
+  byId('choices').replaceChildren(...choices);
+  const feedback = byId('feedback');
+  feedback.hidden = chosen === null;
+  feedback.replaceChildren();
+  if (chosen !== null) {
+    const lines = [
+      (chosen === question.answer ? '✓ Đúng rồi! ' : '✗ Chưa đúng. ') + 'Đáp án ' + letters[question.answer] + '. ' + answer,
+      question.sentence.replace('___', answer),
+      'Dịch: ' + question.translation,
+      explanation(answer)
+    ];
+    lines.forEach((line, i) => {
+      const p = document.createElement('p');
+      if (i === 1) p.lang = 'en';
+      p.textContent = line;
+      feedback.append(p);
+    });
+  }
+  const done = answers.slice(start,start+10).filter(value => value !== null).length;
+  const partScore = questions.slice(start,start+10).filter((item, offset) => item.answer === answers[start+offset]).length;
+  const totalScore = questions.filter((item, number) => item.answer === answers[number]).length;
+  byId('progress').value = done;
+  byId('score').textContent = 'Phần ' + (section + 1) + ' · Đã làm ' + done + '/10 · Đúng ' + partScore + '/10';
+  byId('total').textContent = 'Tổng điểm ' + totalScore + '/40';
+  if (focusQuestion) byId('question').focus({preventScroll:true});
+}
+sections.forEach((label, part) => {
+  const button = document.createElement('button');
+  button.textContent = (part+1) + '. ' + label;
+  button.onclick = () => { index = lastViewed[part]; render(true); };
+  byId('tabs').append(button);
+});
+byId('login').onsubmit = event => {
+  event.preventDefault();
+  if (byId('password').value.trim() !== '367') {
+    byId('error').textContent = 'Mật khẩu chưa đúng. Em hãy thử lại.';
+    byId('password').focus();
+    return;
+  }
+  byId('gate').hidden = true;
+  byId('quiz').hidden = false;
+  render(true);
+};
+byId('jump').onchange = event => { index = Number(event.target.value); render(true); };
+byId('previous').onclick = () => { if (index > 0) { index--; render(true); } };
+byId('next').onclick = () => { if (index < questions.length - 1) { index++; render(true); } };
+byId('reset').onclick = () => {
+  const start = Math.floor(index / 10) * 10;
+  if (answers.slice(start,start+10).some(value => value !== null) && !confirm('Xóa các đáp án của phần này và làm lại?')) return;
+  answers.fill(null,start,start+10);
+  index = start;
+  render(true);
+};
+</script>
+</html>
